@@ -125,10 +125,15 @@ export function route(rules, rawHost) {
   if (listed(rules.bypass || []) || inNets(rules.bypassNets)) return "direct";
   // The Colitu API: through the proxy, but never stranded when it is down.
   if (listed(rules.api || [])) return "fallback";
-  // Split tunneling, "only selected sites use Colitu": the user's list wins
-  // over "Russian sites directly".
+  // Russian destinations ALWAYS go direct, in every mode and for every server
+  // (owner decision 2026-11-20): ahead of every proxy decision, also ahead of
+  // the user's "only selected sites" list. The proxies refuse them anyway.
+  if (listed(["ru", "su", "xn--p1ai", "xn--p1acf", "xn--d1acj3b", "xn--80asehdb", "moscow", "tatar",
+      "vk.com", "vk.me", "vkontakte.com", "userapi.com", "vk-cdn.net", "vkuser.net", "mycdn.me",
+      "yandex.com", "yandex.net", "yastatic.net", "yandex.by", "yandex.kz", "ya.cc", "ok.me",
+      "odnoklassniki.com", "tinkoff.com", "tbank.com"])) return "direct";
+  // Split tunneling, "only selected sites use Colitu".
   if (rules.mode === "only") return listed(rules.only || []) || inNets(rules.onlyNets) ? "proxy" : "direct";
-  if (rules.ruDirect && (listed(["ru", "su", "xn--p1ai", "xn--p1acf", "xn--d1acj3b"]))) return "direct";
   return "proxy";
 }
 
@@ -289,9 +294,8 @@ export function buildRules(settings, servers, serverCountry, apiHosts = API_HOST
     only: split.mode === "only" ? split.list.sites : [],
     onlyNets: split.mode === "only" ? split.list.nets : [],
     mode: split.mode === "only" ? "only" : "all",
-    // Same rule as the apps: Russian sites go direct unless the server
-    // itself is in Russia.
-    ruDirect: Boolean(settings.ruDirect) && serverCountry !== "RU",
+    // Russian names are always direct (see route); the old setting is ignored.
+    ruDirect: true,
     api: apiHosts,
   };
 }

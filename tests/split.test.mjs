@@ -86,7 +86,7 @@ test("only selected sites use the proxy (Chrome and Firefox)", () => {
     "8.8.8.8": "direct",
     "2001:db8:abcd::99": "proxy",
     "2606:4700::1111": "direct",
-    "yandex.ru": "proxy", // the user's list wins over "Russian sites directly"
+    "yandex.ru": "direct", // Russian names are direct even when the list names them
     "mail.ru": "direct",
     "api.colitu.com": "fallback",
     "fi.example.test": "direct",

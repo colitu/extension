@@ -16,13 +16,19 @@ test("private, local and server hosts go direct", () => {
   assert.equal(route(rules, "api.colitu.com"), "fallback");
 });
 
-test("russian sites follow the server country", () => {
-  const onFinland = buildRules({ ruDirect: true }, servers, "FI");
-  const onRussia = buildRules({ ruDirect: true }, servers, "RU");
-  assert.equal(route(onFinland, "yandex.ru"), "direct");
-  assert.equal(route(onFinland, "xn--80ajghhoc2aj1c8b.xn--p1ai"), "direct");
-  assert.equal(route(onFinland, "ru.wikipedia.org"), "proxy");
-  assert.equal(route(onRussia, "yandex.ru"), "proxy");
+test("russian names are always direct, whatever the setting or the server", () => {
+  for (const settings of [{ ruDirect: true }, { ruDirect: false }, {}, { split: "only", splitList: "yandex.ru example.com" }]) {
+    for (const country of ["FI", "RU"]) {
+      const rules = buildRules(settings, servers, country);
+      for (const host of ["yandex.ru", "mail.ru", "xn--80ajghhoc2aj1c8b.xn--p1ai", "example.su", "vk.com", "m.vk.com", "cdn.yastatic.net", "www.tbank.com", "site.moscow", "x.tatar", "ok.me"]) {
+        assert.equal(route(rules, host), "direct", `${host} ${JSON.stringify(settings)} ${country}`);
+      }
+      if (!settings.split) {
+        assert.equal(route(rules, "ru.wikipedia.org"), "proxy");
+        assert.equal(route(rules, "notvk.com"), "proxy");
+      }
+    }
+  }
 });
 
 test("only-listed mode and bypass list", () => {

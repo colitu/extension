@@ -727,7 +727,6 @@ function renderSettings() {
   }
   if (document.activeElement && document.activeElement.closest("#view-settings")) return; // do not overwrite while typing
   $("set-webrtc").checked = s.webrtc;
-  $("set-ru").checked = s.ruDirect;
   $("set-auto").checked = s.autoConnect;
   $("set-kill").checked = Boolean(s.killSwitch);
   $("set-keep").checked = Boolean(s.keepSignedIn);
@@ -849,7 +848,6 @@ function wire() {
       if (await run("settings", { settings: { [key]: $(id).checked } })) toast(t("saved"));
     });
   toggle("set-webrtc", "webrtc");
-  toggle("set-ru", "ruDirect");
   toggle("set-auto", "autoConnect");
   toggle("set-kill", "killSwitch");
   toggle("set-keep", "keepSignedIn");
