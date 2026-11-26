@@ -131,6 +131,15 @@ test("whitelist hosts: panel list, default RU list, bad entries dropped", () => 
   assert.deepEqual(ac4.domesticSet(probe, "ru"), ["ya.ru"]);
 });
 
+test("whitelist hosts: IP literals, localhost and local-network names are refused", () => {
+  const bad = ["127.0.0.1", "10.0.0.1", "192.168.1.1", "169.254.169.254", "0x7f.0.0.1", "2130706433.0", "::1", "[fe80::1]", "fd00::1",
+    "localhost", "a.localhost", "router.local", "nas.lan", "db.internal", "printer.home.arpa", "box.home", "1.0.0.127.in-addr.arpa", "a..b"];
+  for (const h of bad) assert.equal(ac4.probeHost(h), false, h);
+  for (const h of ["ya.ru", "gosuslugi.ru", "vk.com", "xn--80ak6aa92e.xn--p1ai", "1c.ru", "123.ru"]) assert.equal(ac4.probeHost(h), true, h);
+  assert.deepEqual(ac4.parseProbe({ ru: ["127.0.0.1", "LOCALHOST", "router.local", "ya.ru"] }), { RU: ["ya.ru"] });
+  assert.deepEqual(ac4.parseProbe({ ru: ["10.0.0.1", "nas.lan"] }), {});
+});
+
 test("the foreign set: 3 neutral hosts and the 2 fastest Colitu nodes at their own ping port", () => {
   const nodes = [srv(1, "DE", { port: 2083 }), srv(2, "FI", { port: 2096 }), srv(3, "SE"), srv(4, "RU"), srv(5, "LV", { name: "Letonya (Köprü)" }), srv(6, "NL", { whitelist_ok: true })];
   const urls = ac4.foreignTargets(nodes, ms({ [nodes[0].id]: 80, [nodes[1].id]: 30, [nodes[2].id]: 200 }));
