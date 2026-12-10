@@ -306,15 +306,33 @@ export function validHost(host) {
   return typeof host === "string" && host.length > 0 && host.length <= 253 && host.includes(".") && !host.startsWith(".") && !host.endsWith(".") && !host.startsWith("-") && /^[a-z0-9.-]+$/.test(host);
 }
 
-// parseProbe: whitelist_probe: country -> hosts; bad countries and host names are
-// dropped (at most 20 countries, 8 hosts each).
+// LOCAL_SUFFIXES: names that resolve inside the user's own network.
+const LOCAL_SUFFIXES = [".localhost", ".local", ".lan", ".internal", ".intranet", ".home", ".home.arpa", ".corp", ".private", ".arpa"];
+
+// probeHost: a public DNS name the whitelist check may contact. IP literals
+// (v4 in any notation, v6), localhost and local-network names are refused, so
+// a probe list can never point the browser at the user's own network.
+export function probeHost(host) {
+  if (!validHost(host)) return false;
+  if (host === "localhost" || LOCAL_SUFFIXES.some((s) => host.endsWith(s))) return false;
+  // All-numeric labels (127.0.0.1, 0x7f.1, 2130706433.x): IP literals or
+  // numeric tricks; a real top-level domain is never numeric.
+  const labels = host.split(".");
+  if (labels.some((l) => l.length === 0 || l.length > 63)) return false;
+  const tld = labels[labels.length - 1];
+  if (/^[0-9]+$/.test(tld) || /^0x[0-9a-f]*$/.test(tld)) return false;
+  return true;
+}
+
+// parseProbe: whitelist_probe: country -> hosts; bad countries and host names
+// (IP literals, local names included) are dropped (at most 20 countries, 8 hosts each).
 export function parseProbe(raw) {
   const out = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
   for (const [name, value] of Object.entries(raw).slice(0, 20)) {
     const country = upper(name);
     if (!/^[A-Z]{2}$/.test(country) || !Array.isArray(value)) continue;
-    const hosts = [...new Set(value.filter((h) => typeof h === "string").map((h) => h.trim().toLowerCase()).filter(validHost))].slice(0, MAX_HOSTS);
+    const hosts = [...new Set(value.filter((h) => typeof h === "string").map((h) => h.trim().toLowerCase()).filter(probeHost))].slice(0, MAX_HOSTS);
     if (hosts.length) out[country] = hosts;
   }
   return out;

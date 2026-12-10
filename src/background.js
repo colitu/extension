@@ -228,6 +228,13 @@ async function startup() {
   const s = await loadSettings();
   if (!connection || !(connection.on || connection.blocking)) return;
   if (!s.autoConnect) {
+    // A kill-switch block that was in force when the browser closed stays in
+    // force: only the user (plain disconnect, or turning the kill switch off)
+    // lets traffic out again. A restart is not the user's choice.
+    if (connection.blocking && s.killSwitch) {
+      await disconnect({ block: true });
+      return;
+    }
     await disconnect();
     return;
   }
@@ -647,6 +654,9 @@ async function siteConnect(msg, sender) {
   const country = String(msg.country ?? "");
   const city = String(msg.city ?? "").slice(0, 64);
   if (!/^[a-z]{2}$/i.test(country)) return { ok: false, reason: "error", country, city };
+  // The website never offers Russia: a page asking for it (or a server that
+  // exits there) is not served from here; the popup still lists them.
+  if (country.toLowerCase() === "ru") return { ok: false, reason: "unavailable", country, city };
   await ready;
   const { auth, session } = await load(["auth", "session"]);
   if (!(auth && auth.refresh && auth.deviceId) || !session || !Array.isArray(session.servers) || !session.servers.length) {
