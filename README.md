@@ -67,8 +67,10 @@ in and switch servers.
 - the sites on your split-tunneling list (“selected sites bypass the
   proxy”), or every site that is not on it (“only selected sites use the
   proxy”), see below;
-- `.ru`, `.su`, `.рф` sites while **Russian sites directly** is on (default,
-  as in the apps) and the server is not in Russia.
+- Russian sites, always (since 1.5.1, in every mode and on every server):
+  `.ru`, `.su`, `.рф` and the other Russian top-level domains, plus VK,
+  Yandex, Odnoklassniki and T-Bank domains. The Colitu servers refuse them
+  anyway.
 
 ### Split tunneling
 
@@ -90,9 +92,9 @@ applied the same way in both browsers: in Chrome it is compiled into the PAC
 script set through `chrome.proxy.settings` (`DIRECT` for sites that skip the
 proxy), in Firefox `proxy.onRequest` returns `{type: "direct"}` for them.
 Order of the checks: local addresses and the Colitu proxy hosts (always
-direct) → bypass list → Colitu API (proxy with direct fallback) → “only”
-list → Russian sites directly → proxy. In “only” mode the user's list wins
-over *Russian sites directly*; “only” with an empty list counts as off. The
+direct) → bypass list → Colitu API (proxy with direct fallback) → Russian
+sites (direct) → “only” list → proxy. Russian sites stay direct in “only”
+mode too; “only” with an empty list counts as off. The
 popup shows “Split tunneling on: N sites” while a list is in effect, and
 saving re-applies the proxy setting at once. Settings from 1.0.0 (“all sites /
 only these sites” and the two site lists) are carried over.
@@ -115,7 +117,8 @@ It is cleared when you disconnect.
 | `alarms` | refresh the ticket in the background |
 
 The extension does not read page content, inject scripts into pages, keep a
-browsing history or use analytics. See [PRIVACY.md](PRIVACY.md).
+browsing history or use third-party analytics; the optional usage statistics
+go to Colitu only. See [PRIVACY.md](PRIVACY.md).
 
 ## Building
 

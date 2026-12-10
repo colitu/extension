@@ -4,6 +4,13 @@ All notable changes to the Colitu VPN browser extension. Release notes in
 Russian, English and Turkish are also at
 <https://docs.colitu.com/changelog/browser>.
 
+## 1.5.1
+
+- **Kill switch after a browser restart:** if traffic was blocked when the browser closed and "Reconnect when the browser starts" is off, it stays blocked after the restart. Only you let traffic out again (Disconnect, or turning the kill switch off); a restart no longer does.
+- **Whitelist check:** the list of test sites sent by the server can no longer point the browser at IP addresses, `localhost` or local network names (`.local`, `.lan`, `.home.arpa` and the like); such entries are dropped.
+- **Server map on colitu.com:** "Connect to this server" never connects to a server in Russia. The popup still lists Russian servers.
+- **Russian sites always go direct:** `.ru`, `.su`, `.рф` and other Russian domains, VK, Yandex, Odnoklassniki and T-Bank open without the VPN in every mode and on every server, also when "only selected sites use Colitu" is on. The Colitu servers refuse these sites anyway. The setting "Russian sites directly" is gone.
+
 ## 1.5.0
 
 - **Adaptive Connect 4, smarter automatic choice:** the automatic server is picked with a small decision model that runs in the extension. The history of your own network stays in the browser and is never sent; anonymous results from other devices in your city are updated every hour. Without the model the extension keeps the earlier rules.

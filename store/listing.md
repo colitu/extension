@@ -30,9 +30,9 @@ Colitu VPN protects your browser in one click — no app to install.
 • One click: the big button connects your browser to the fastest Colitu server, picked by measured ping and load. If a server stops answering, the extension moves to the next one.
 • Servers in more than 10 countries: Finland, Sweden, Estonia, the UK, France, Germany, Poland, Latvia, Canada, Türkiye and Russia.
 • No leaks around the proxy: if the server cannot be reached, pages do not open directly. WebRTC leak protection keeps video-call sites from seeing your real IP address.
-• Your rules: keep sites such as your bank outside the VPN, or send only the sites you choose through Colitu. Local network addresses always stay direct.
+• Your rules: keep sites such as your bank outside the VPN, or send only the sites you choose through Colitu. Local network addresses and Russian sites (.ru, .su, .рф, VK, Yandex and others) always stay direct.
 • Same account as the Colitu apps for Windows, Android, Linux and iOS. The free plan includes 1 GB every month; Premium has no limit.
-• Open source (GPL-3.0): github.com/colitu/extension. No analytics, no ads, no access to page content.
+• Open source (GPL-3.0): github.com/colitu/extension. No ads, no access to page content. Optional usage statistics go to Colitu only and can be turned off in the settings; in Firefox they stay off until you turn them on.
 
 The extension protects browser traffic only. To protect every app on your device, use the Colitu app: colitu.com/download
 
@@ -43,9 +43,9 @@ Colitu VPN защищает браузер в один клик — без ус�
 • Один клик: большая кнопка подключает браузер к самому быстрому серверу Colitu по измеренному пингу и нагрузке. Если сервер перестал отвечать, расширение переходит на следующий.
 • Серверы более чем в 10 странах: Финляндия, Швеция, Эстония, Великобритания, Франция, Германия, Польша, Латвия, Канада, Турция и Россия.
 • Без утечек в обход прокси: если сервер недоступен, страницы не открываются напрямую. Защита от утечек WebRTC скрывает ваш настоящий IP от сайтов видеозвонков.
-• Ваши правила: оставьте банк и другие сайты вне VPN или пускайте через Colitu только выбранные сайты. Локальные адреса сети всегда открываются напрямую.
+• Ваши правила: оставьте банк и другие сайты вне VPN или пускайте через Colitu только выбранные сайты. Локальные адреса сети и российские сайты (.ru, .su, .рф, VK, Яндекс и другие) всегда открываются напрямую.
 • Тот же аккаунт, что в приложениях Colitu для Windows, Android, Linux и iOS. Бесплатный тариф — 1 ГБ каждый месяц; на Premium ограничений нет.
-• Открытый код (GPL-3.0): github.com/colitu/extension. Без аналитики, без рекламы, без доступа к содержимому страниц.
+• Открытый код (GPL-3.0): github.com/colitu/extension. Без рекламы, без доступа к содержимому страниц. Необязательная статистика использования отправляется только в Colitu и отключается в настройках; в Firefox она выключена, пока вы сами её не включите.
 
 Расширение защищает только трафик браузера. Чтобы защитить все приложения на устройстве, установите приложение Colitu: colitu.com/download
 
@@ -56,9 +56,9 @@ Colitu VPN, uygulama kurmadan tarayıcınızı tek tıkla korur.
 • Tek tık: büyük düğme tarayıcınızı ölçülen ping ve yüke göre seçilen en hızlı Colitu sunucusuna bağlar. Bir sunucu yanıt vermezse eklenti sıradakine geçer.
 • 10'dan fazla ülkede sunucu: Finlandiya, İsveç, Estonya, Birleşik Krallık, Fransa, Almanya, Polonya, Letonya, Kanada, Türkiye ve Rusya.
 • Proxy dışından sızıntı yok: sunucuya ulaşılamazsa sayfalar doğrudan açılmaz. WebRTC sızıntı koruması gerçek IP adresinizi görüntülü görüşme sitelerinden gizler.
-• Sizin kurallarınız: bankanız gibi siteleri VPN dışında tutun ya da yalnızca seçtiğiniz siteleri Colitu üzerinden açın. Yerel ağ adresleri her zaman doğrudan gider.
+• Sizin kurallarınız: bankanız gibi siteleri VPN dışında tutun ya da yalnızca seçtiğiniz siteleri Colitu üzerinden açın. Yerel ağ adresleri ve Rus siteleri (.ru, .su, .рф, VK, Yandex ve diğerleri) her zaman doğrudan gider.
 • Windows, Android, Linux ve iOS'taki Colitu uygulamalarıyla aynı hesap. Ücretsiz plan her ay 1 GB içerir; Premium'da sınır yoktur.
-• Açık kaynak (GPL-3.0): github.com/colitu/extension. Analiz yok, reklam yok, sayfa içeriğine erişim yok.
+• Açık kaynak (GPL-3.0): github.com/colitu/extension. Reklam yok, sayfa içeriğine erişim yok. İsteğe bağlı kullanım istatistikleri yalnızca Colitu'ya gider ve ayarlardan kapatılabilir; Firefox'ta siz açmadıkça kapalıdır.
 
 Eklenti yalnızca tarayıcı trafiğini korur. Cihazdaki tüm uygulamaları korumak için Colitu uygulamasını kullanın: colitu.com/download
 

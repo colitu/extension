@@ -15,7 +15,7 @@ service as a whole is covered by the privacy policy at
 - the current proxy ticket, in the browser's session memory only (never on
   disk; it is gone when the browser closes; until a new one is fetched,
   browser traffic is held back, never sent out directly);
-- your settings (WebRTC protection, Russian sites, site lists, language).
+- your settings (WebRTC protection, site lists, language).
 
 Nothing is synchronised to other browsers. Signing out removes the session,
 the ticket and the server list, and removes this browser from your account's
