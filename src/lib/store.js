@@ -192,8 +192,8 @@ export async function remove(keys) {
 
 export const DEFAULT_SETTINGS = Object.freeze({
   webrtc: true,
-  // Off by default: a direct .ru/.su/.рф request shows those sites (and the
-  // ISP) the real IP address; users who need it turn it on in settings.
+  // Legacy: Russian sites are now always direct whatever this says (routing.js);
+  // the key stays so stored settings keep their shape.
   ruDirect: false,
   autoConnect: true,
   // Keep the refresh token on disk, so a browser restart does not ask to sign
