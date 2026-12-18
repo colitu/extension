@@ -124,6 +124,9 @@ async function init() {
     await migrateAuth();
     await ac.loadJournal();
     const { connection, session } = await load(["connection", "session"]);
+    // Versions before 1.5.2 kept no list of the proxy hosts: start it from
+    // the chain the browser may still be using.
+    if (connection && Array.isArray(connection.chain)) await rememberProxyHosts(connection.chain).catch(() => {});
     if (connection && connection.on && session && session.ticket) {
       proxy.remember(connection.rules, connection.chain, session.ticket);
     } else if (connection && connection.on) {
@@ -774,6 +777,7 @@ async function connect(serverId, { keepSession = false } = {}) {
     noteConnectFailure().catch(() => {});
     throw err;
   }
+  await rememberProxyHosts(hops).catch(() => {});
   await proxy.setWebRTC(s.webrtc);
   const { connection: previous } = await load(["connection"]);
   const sameServer = previous && previous.on && previous.chain && previous.chain[0] && previous.chain[0].host === hops[0].host;
@@ -1242,10 +1246,18 @@ async function maybeDrop(error) {
 const authAttempts = new Map();
 
 async function proxyCredentials(details) {
-  let { session, connection } = await load(["session", "connection"]);
-  if (!session || !connection || !connection.on) return {};
+  let { session, connection, proxyHosts } = await load(["session", "connection", "proxyHosts"]);
   const host = details.challenger && details.challenger.host;
-  if (!(connection.chain || []).some((p) => p.host === host)) return {};
+  const inChain = Boolean(connection && connection.on && (connection.chain || []).some((p) => p.host === host));
+  if (!inChain || !session) {
+    // Not the chain in use, or no session. When the proxy asking is one of
+    // Colitu's own all the same (a request still in flight from before a
+    // restart, a sign-out or a server change) the request is refused here:
+    // an empty answer would leave it to the browser, which then asks the
+    // user for a proxy user name and password that do not exist. A proxy
+    // that is not Colitu's (a company's) stays the browser's business.
+    return (await colituProxy(host, session, proxyHosts)) ? { cancel: true } : {};
+  }
   if (!session.ticket) {
     // The ticket lives in memory only (store.js) and is gone. Never wait for
     // it here: the request asking may be the very API call that fetches it.
@@ -1264,6 +1276,35 @@ async function proxyCredentials(details) {
     return { cancel: true };
   }
   return { authCredentials: { username: "colitu", password: session.ticket } };
+}
+
+// colituProxy: the host is one of Colitu's proxies. The hosts this browser
+// has connected through are kept on disk (rememberProxyHosts) and survive a
+// sign-out; the session's server list and the browser setting still being
+// this extension's PAC script count as well.
+async function colituProxy(host, session, proxyHosts) {
+  if (!host) return false;
+  if (Array.isArray(proxyHosts) && proxyHosts.includes(host)) return true;
+  if (session && Array.isArray(session.servers) && session.servers.some((x) => x && x.host === host)) return true;
+  if (TARGET !== "chrome") return false;
+  try {
+    const s = await ext.proxy.settings.get({});
+    return s.levelOfControl === "controlled_by_this_extension";
+  } catch {
+    return false;
+  }
+}
+
+const PROXY_HOSTS_MAX = 64;
+
+// rememberProxyHosts keeps the proxy host names of a chain just applied
+// (newest first). Host names only, the same ones the server list holds.
+async function rememberProxyHosts(hops) {
+  const { proxyHosts } = await load(["proxyHosts"]);
+  const known = Array.isArray(proxyHosts) ? proxyHosts : [];
+  const fresh = hops.map((h) => String(h.host || "")).filter(Boolean);
+  const next = [...new Set([...fresh, ...known])].slice(0, PROXY_HOSTS_MAX);
+  if (next.length !== known.length || next.some((h, i) => h !== known[i])) await save({ proxyHosts: next });
 }
 
 async function noteProxyError(error) {
