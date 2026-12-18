@@ -4,6 +4,10 @@ All notable changes to the Colitu VPN browser extension. Release notes in
 Russian, English and Turkish are also at
 <https://docs.colitu.com/changelog/browser>.
 
+## 1.5.2
+
+- **No more proxy sign-in window after a browser restart:** if the sign-in was gone after the browser restarted, Chrome could show its own window asking for a user name and password for a Colitu server (`…:2083`). The extension now refuses such requests itself, so the window no longer appears; sign in to the extension again and connect. A proxy that is not Colitu's (a company's, for example) still asks as before.
+
 ## 1.5.1
 
 - **Kill switch after a browser restart:** if traffic was blocked when the browser closed and "Reconnect when the browser starts" is off, it stays blocked after the restart. Only you let traffic out again (Disconnect, or turning the kill switch off); a restart no longer does.
