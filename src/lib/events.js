@@ -171,6 +171,16 @@ export function clear() {
   });
 }
 
+// forgetConnectionResults drops queued connects and drops, keeping the rest
+// (probes, choices). Used once after the update to 1.5.3, see background.js.
+export function forgetConnectionResults() {
+  return serial(async () => {
+    const queue = await readQueue();
+    const kept = queue.filter((e) => e.kind !== "connect" && e.kind !== "drop");
+    if (kept.length !== queue.length) await save({ acQueue: kept });
+  });
+}
+
 export function queued() {
   return serial(readQueue);
 }

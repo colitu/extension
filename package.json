@@ -1,6 +1,6 @@
 {
   "name": "colitu-extension",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "private": true,
   "description": "Colitu VPN browser extension for Chrome and Firefox",
   "license": "GPL-3.0-only",

@@ -115,6 +115,18 @@ ext.runtime.onInstalled.addListener(() => {
 
 const ready = init();
 
+// forgetFalseFailures runs once after the update to 1.5.3. Before it the exit
+// check never saw a success (api.whoami), so the history of this network, the
+// failure counters and the queued events hold failures that did not happen;
+// the automatic choice would keep avoiding servers that work.
+async function forgetFalseFailures() {
+  const { exitCheckFixed } = await load(["exitCheckFixed"]);
+  if (exitCheckFixed) return;
+  await remove(["acHistory", "lastConnectFail", "acFailRun", "dropFor"]);
+  await events.forgetConnectionResults();
+  await save({ exitCheckFixed: true });
+}
+
 async function init() {
   try {
     // A ticket 1.4.0 kept on disk moves to session memory before anything
@@ -122,6 +134,7 @@ async function init() {
     await migrateTicket();
     // Sign-in tokens that older versions kept on disk move to session memory.
     await migrateAuth();
+    await forgetFalseFailures();
     await ac.loadJournal();
     const { connection, session } = await load(["connection", "session"]);
     // Versions before 1.5.2 kept no list of the proxy hosts: start it from
@@ -822,6 +835,8 @@ async function verifyConnection({ node, auto, started }) {
     track({ kind: "connect", node_id: node, outcome: "ok", ms, first_try: firstTry, mode: auto ? "auto" : "manual" });
     return;
   }
+  // The check itself did not work: neither a success nor a failure.
+  if (result.unknown) return;
   await save({ lastConnectFail: Date.now() });
   const { status } = await load(["status"]);
   const pe = status && status.proxyError;
@@ -959,7 +974,9 @@ async function checkExit() {
     return { ok: Boolean(who.colitu) };
   } catch (err) {
     await setStatus({ exit: null });
-    return { ok: false, error: err };
+    // The API answered, but not with an exit address (a 5xx, a rate limit, an
+    // unknown shape): that says nothing about the proxy.
+    return { ok: false, unknown: Boolean(err && err.status), error: err };
   }
 }
 
@@ -1201,17 +1218,23 @@ async function track(event) {
 async function networkToken() {
   const { networkToken: kept } = await load(["networkToken"]);
   const age = kept && typeof kept.at === "number" ? Date.now() - kept.at : Infinity;
-  if (age < 24 * 3600 * 1000) return kept.token || "";
+  if (age < 24 * 3600 * 1000 && kept.token) return kept.token;
   if (!proxy.isBlocking()) {
     try {
       const token = await api.networkToken();
-      await save({ networkToken: { token, at: Date.now() } });
-      return token;
+      // Through a Colitu server the API gives no token: an empty answer must
+      // not replace the last good one, nor be kept for a day.
+      if (token) {
+        await save({ networkToken: { token, at: Date.now() } });
+        return token;
+      }
     } catch {
       // keep going with the old one (if still valid) or none
     }
   }
-  return kept && age < events.NETWORK_TOKEN_MAX_AGE_MS ? kept.token || "" : "";
+  if (kept && kept.token && age < events.NETWORK_TOKEN_MAX_AGE_MS) return kept.token;
+  // Adaptive Connect keeps the last token it saw with the proxy off.
+  return ac4.tokenFor(await ac.readMeta());
 }
 
 async function flushEvents() {
@@ -1233,7 +1256,7 @@ async function maybeDrop(error) {
     if (!connection || !connection.on || !connection.current || dropFor === connection.since) return;
     if (Date.now() - connection.since < 20000) return; // still connecting: the connect event covers it
     const result = await checkExit();
-    if (result.ok) return;
+    if (result.ok || result.unknown) return;
     await save({ dropFor: connection.since });
     await track({ kind: "drop", node_id: connection.current.id, reason: events.mapReason(error), minutes: Math.round((Date.now() - connection.since) / 60000) });
   } finally {

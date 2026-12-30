@@ -54,7 +54,7 @@ globalThis.fetch = async (url) => {
   if (path === "/me/entitlement") return api.entitlement();
   if (path === "/auth/refresh") return api.refresh();
   if (path.endsWith("/activate")) return api.activate();
-  if (path === "/public/whoami") return new Response(JSON.stringify({ ip: "203.0.113.5", country: "FI", colitu: true }), { status: 200 });
+  if (path === "/public/whoami") return new Response(JSON.stringify({ data: { ip: "203.0.113.5", version: 4, country: "FI", colitu: true } }), { status: 200 });
   return new Response("{}", { status: 200 });
 };
 

@@ -4,6 +4,11 @@ All notable changes to the Colitu VPN browser extension. Release notes in
 Russian, English and Turkish are also at
 <https://docs.colitu.com/changelog/browser>.
 
+## 1.5.3
+
+- **"Automatic" learns from connections that work:** the check after connecting misread the answer of the Colitu API, so every connection was noted as failed, also when it worked. "Automatic" could therefore move away from a good server, and the popup did not show the exit address. The check reads the answer now, and the wrong notes of earlier versions are deleted once after the update.
+- **Statistics (if on):** a check that could not be made (the API was busy) is no longer reported as a failed or dropped connection, and reports keep the last valid network token (country and provider) instead of an empty one.
+
 ## 1.5.2
 
 - **No more proxy sign-in window after a browser restart:** if the sign-in was gone after the browser restarted, Chrome could show its own window asking for a user name and password for a Colitu server (`…:2083`). The extension now refuses such requests itself, so the window no longer appears; sign in to the extension again and connect. A proxy that is not Colitu's (a company's, for example) still asks as before.

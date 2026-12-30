@@ -520,6 +520,14 @@ export async function signOut() {
   }
 }
 
+// whoami: { ip, country, colitu }, the address this browser's requests come
+// from. The API wraps the answer in { data } (up to 1.5.2 the extension read
+// the wrapper itself, so `colitu` was never there and every connection counted
+// as failed); a bare answer is read as well. An answer without `colitu` says
+// nothing about the connection: INVALID_WHOAMI, never "not through Colitu".
 export async function whoami() {
-  return request("/public/whoami", { timeout: 10000 });
+  const body = await request("/public/whoami", { timeout: 10000 });
+  const who = body && body.data && typeof body.data === "object" ? body.data : body;
+  if (!who || typeof who.colitu !== "boolean") throw new ApiError(502, "INVALID_WHOAMI", "unexpected whoami answer");
+  return who;
 }
